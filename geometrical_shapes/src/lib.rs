@@ -9,6 +9,11 @@ impl Point {
         Self(rand::random_range(0..max_x), rand::random_range(0..max_y))
     }
 }
+impl Drawable for Point {
+    fn draw(&self, img: &mut Image) {
+        img.display(self.0, self.1, Self::color());
+    }
+}
 pub struct Line(pub Point, pub Point);
 impl Line {
     pub fn new(p1: &Point, p2: &Point) -> Self {
@@ -78,16 +83,17 @@ impl Displayable for Image {
 impl Drawable for Line {
    fn draw(&self, _img: &mut Image) {
         let color = Self::color();
-        let dx = self.1.0 - self.0.0;
-        let dy = self.1.1 - self.0.1;
+        let (x1, y1, x2, y2) =  if self.0.0 > self.1.0 {
+                    (self.1.0, self.1.1, self.0.0, self.0.1)
+                } else {
+                    (self.0.0, self.0.1, self.1.0, self.1.1)
+                };
+        let dx = x2 - x1;
+        let dy = y2 - y1;
         let mut D = 2*dy - dx;
         let mut y = self.0.1;
-        let (x0, x1) = if self.0.0 > self.1.0 {
-            (self.1.0, self.0.0)
-        } else {
-            (self.0.0, self.1.0)
-        };
-        for x in x0..x1 {
+        
+        for x in x1..x2 {
             _img.display(x, y, color.clone());
             if D > 0 {
                 y+=1;

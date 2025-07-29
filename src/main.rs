@@ -4,8 +4,11 @@ use raster::{Color, Image};
 
 fn main() {
     let mut image = Image::blank(1000, 1000);
-
-    gs::Line::random(image.width, image.height).draw(&mut image);
+    let p1 = gs::Point::new(500, 500);
+    let p2 = gs::Point::new(250, 500);
+    p1.draw(&mut image);
+    p2.draw(&mut image);
+    gs::Line::new(&p1, &p2).draw(&mut image);
 
 //    gs::Point::random(image.width, image.height).draw(&mut image);
 

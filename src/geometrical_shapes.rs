@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 use raster::{Color, Image};
 #[derive(Copy, Clone)]
 pub struct Point(pub i32, pub i32);
@@ -25,6 +26,7 @@ impl Line {
         Self(p1, p2)
     }
 }
+
 pub struct Triangle(pub Point, pub Point, pub Point);
 impl Triangle {
     pub fn new(p1: &Point, p2: &Point, p3: &Point) -> Self {

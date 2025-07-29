@@ -1,6 +1,6 @@
 #![allow(dead_code)]
 use raster::{Color, Image};
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Debug)]
 pub struct Point(pub i32, pub i32);
 impl Point {
     pub fn new(x: i32, y: i32) -> Self {
@@ -52,9 +52,33 @@ impl Drawable for Triangle {
 pub struct Rectangle(pub Point, pub Point);
 impl Rectangle {
     pub fn new(p1: &Point, p2: &Point) -> Self {
-        Self(*p1, *p2)
+        let &Point(x1, y1) = p1;
+        let &Point(x2, y2) = p2;
+        let top_left = Point(x1.min(x2), y1.min(y2));
+        let bottom_right = Point(x1.max(x2), y1.max(y2));
+        Self(top_left, bottom_right)
     }
 }
+
+impl Drawable for Rectangle {
+    fn draw_with_color(&self, img: &mut Image, color: Color) {
+        let Rectangle(p1, p2) = self;
+        let &Point(x1, y1) = p1;
+        let &Point(x2, y2) = p2;
+        let p3 = &Point(x1, y2);
+        let p4 = &Point(x2, y1);
+
+        let l1 = Line::new(p1, p3);
+        let l2 = Line::new(p3, p2);
+        let l3 = Line::new(p2, p4);
+        let l4 = Line::new(p4, p1);
+
+        for l in [l1, l2, l3, l4].iter() {
+            l.draw_with_color(img, color.clone());
+        }
+    }
+}
+
 pub struct Circle {
     pub center: Point,
     pub radius: i32,

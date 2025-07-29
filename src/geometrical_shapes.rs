@@ -10,8 +10,8 @@ impl Point {
     }
 }
 impl Drawable for Point {
-    fn draw(&self, img: &mut Image) {
-        img.display(self.0, self.1, Self::color());
+    fn draw_with_color(&self, img: &mut Image, color: Color) {
+        img.display(self.0, self.1, color);
     }
 }
 pub struct Line(pub Point, pub Point);
@@ -35,6 +35,16 @@ impl Triangle {
         let p2 = Point::random(max_x, max_y);
         let p3 = Point::random(max_x, max_y);
         Self(p1, p2, p3)
+    }
+}
+impl Drawable for Triangle {
+    fn draw_with_color(&self, img: &mut Image, color: Color) {
+        let l1 = Line::new(&self.0, &self.1);
+        let l2 = Line::new(&self.1, &self.2);
+        let l3 = Line::new(&self.2, &self.0);
+        for l in [l1, l2, l3] {
+            l.draw_with_color(img, color.clone());
+        }
     }
 }
 pub struct Rectangle(pub Point, pub Point);
@@ -62,9 +72,16 @@ impl Circle {
 }
 
 pub trait Drawable {
-    fn draw(&self, _img: &mut Image) {}
-    fn color() -> Color{
-        Color::rgb(rand::random_range(0..=255),rand::random_range(0..=255), rand::random_range(0..=255))
+    fn draw(&self, img: &mut Image) {
+        self.draw_with_color(img, Self::color());
+    }
+    fn draw_with_color(&self, img: &mut Image, color: Color);
+    fn color() -> Color {
+        Color::rgb(
+            rand::random_range(0..=255),
+            rand::random_range(0..=255),
+            rand::random_range(0..=255),
+        )
     }
 }
 
@@ -81,29 +98,27 @@ impl Displayable for Image {
 }
 
 impl Drawable for Line {
-   fn draw(&self, _img: &mut Image) {
-        let color = Self::color();
+    fn draw_with_color(&self, img: &mut Image, color: Color) {
         let Point(mut x1, mut y1) = self.0;
-        let Point(mut x2, mut y2) = self.1;
+        let Point(x2, y2) = self.1;
         let dx = (x2 - x1).abs();
         let dy = (y2 - y1).abs();
-        let mut err = if dx > dy {dx} else {-dy} / 2;
-        let sx = if x1 < x2 {1} else {-1};  
-        let sy = if y1 < y2 {1} else {-1};  
+        let mut err = if dx > dy { dx } else { -dy } / 2;
+        let sx = if x1 < x2 { 1 } else { -1 };
+        let sy = if y1 < y2 { 1 } else { -1 };
         loop {
-            if x1 == x2 || y1 == y2{
-                break
+            if x1 == x2 || y1 == y2 {
+                break;
             }
-            _img.display(x1, y1, color.clone());
-            if err > -dx  {
+            img.display(x1, y1, color.clone());
+            if err > -dx {
                 err -= dy;
-                x1 +=sx;
+                x1 += sx;
             }
             if err < dy {
                 err += dx;
-                y1+=sy;
+                y1 += sy;
             }
         }
     }
 }
-

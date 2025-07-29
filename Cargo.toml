@@ -1,0 +1,8 @@
+[package]
+name = "drawing"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+geometrical_shapes = { path = "./geometrical_shapes" }
+raster = "0.2.0"

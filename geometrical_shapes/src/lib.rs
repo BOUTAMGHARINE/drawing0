@@ -57,8 +57,10 @@ impl Circle {
 }
 
 pub trait Drawable {
-    fn draw(_img: &mut Image) {}
-    fn color() {}
+    fn draw(&self, _img: &mut Image) {}
+    fn color() -> Color{
+        Color::rgb(rand::random_range(0..=255),rand::random_range(0..=255), rand::random_range(0..=255))
+    }
 }
 
 pub trait Displayable {
@@ -72,3 +74,27 @@ impl Displayable for Image {
         }
     }
 }
+
+impl Drawable for Line {
+   fn draw(&self, _img: &mut Image) {
+        let color = Self::color();
+        let dx = self.1.0 - self.0.0;
+        let dy = self.1.1 - self.0.1;
+        let mut D = 2*dy - dx;
+        let mut y = self.0.1;
+        let (x0, x1) = if self.0.0 > self.1.0 {
+            (self.1.0, self.0.0)
+        } else {
+            (self.0.0, self.1.0)
+        };
+        for x in x0..x1 {
+            _img.display(x, y, color.clone());
+            if D > 0 {
+                y+=1;
+                D -= 2*dx;
+            }
+            D += 2*dy;
+        }
+    }
+}
+

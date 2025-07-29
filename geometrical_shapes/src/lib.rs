@@ -83,23 +83,26 @@ impl Displayable for Image {
 impl Drawable for Line {
    fn draw(&self, _img: &mut Image) {
         let color = Self::color();
-        let (x1, y1, x2, y2) =  if self.0.0 > self.1.0 {
-                    (self.1.0, self.1.1, self.0.0, self.0.1)
-                } else {
-                    (self.0.0, self.0.1, self.1.0, self.1.1)
-                };
-        let dx = x2 - x1;
-        let dy = y2 - y1;
-        let mut D = 2*dy - dx;
-        let mut y = self.0.1;
-        
-        for x in x1..x2 {
-            _img.display(x, y, color.clone());
-            if D > 0 {
-                y+=1;
-                D -= 2*dx;
+        let Point(mut x1, mut y1) = self.0;
+        let Point(mut x2, mut y2) = self.1;
+        let dx = (x2 - x1).abs();
+        let dy = (y2 - y1).abs();
+        let mut err = if dx > dy {dx} else {-dy} / 2;
+        let sx = if x1 < x2 {1} else {-1};  
+        let sy = if y1 < y2 {1} else {-1};  
+        loop {
+            if x1 == x2 || y1 == y2{
+                break
             }
-            D += 2*dy;
+            _img.display(x1, y1, color.clone());
+            if err > -dx  {
+                err -= dy;
+                x1 +=sx;
+            }
+            if err < dy {
+                err += dx;
+                y1+=sy;
+            }
         }
     }
 }

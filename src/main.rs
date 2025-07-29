@@ -5,12 +5,17 @@ use raster::{Color, Image};
 fn main() {
     let mut image = Image::blank(1000, 1000);
     let p1 = gs::Point::new(500, 500);
-    let p2 = gs::Point::new(250, 500);
+    let p2 = gs::Point::new(250, 700);
+    let p3 = gs::Point::new(700, 800);
     p1.draw(&mut image);
     p2.draw(&mut image);
+    p3.draw(&mut image);
     gs::Line::new(&p1, &p2).draw(&mut image);
+    gs::Line::new(&p2, &p3).draw(&mut image);
+    gs::Line::new(&p3, &p1).draw(&mut image);
 
 //    gs::Point::random(image.width, image.height).draw(&mut image);
+    //gs::Line::random(image.width, image.height).draw(&mut image);
 
     let rectangle = gs::Rectangle::new(&gs::Point::new(150, 150), &gs::Point::new(50, 50));
   //  rectangle.draw(&mut image);

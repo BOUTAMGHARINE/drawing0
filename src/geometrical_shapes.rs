@@ -92,8 +92,6 @@ impl Drawable for Rectangle {
 
 
 
-
-
 #[derive(Clone)]
 pub struct Circle {
     center: Point,
@@ -111,25 +109,47 @@ impl Circle {
     }
 
     pub fn random(width: i32, height: i32) -> Self {
-        let center = Point::random(width, height);
         let mut rng = rand::rng();
-        let radius = rng.random_range(0..500);
+        let radius = rng.random_range(10..=500); 
+        let center_x = rng.random_range(0..width);
+        let center_y = rng.random_range(0..height);
+        let center = Point(center_x, center_y);
         Self::new(&center, radius)
     }
-    pub fn draw_with_color_for_cirle(&self, image: &mut Image, color: Color) {
+
+    pub fn draw_with_color_for_circle(&self, image: &mut Image, color: Color) {
+        let cx = self.center.0;
+        let cy = self.center.1;
+
+        if self.radius <= 2 {
+            for dx in -self.radius..=self.radius {
+                for dy in -self.radius..=self.radius {
+                    if dx * dx + dy * dy <= self.radius * self.radius {
+                        let px = cx + dx;
+                        let py = cy + dy;
+                        if px >= 0 && py >= 0 && px < image.width && py < image.height {
+                            image.set_pixel(px, py, color.clone()).ok();
+                        }
+                    }
+                }
+            }
+            return;
+        }
+
         let mut x = self.radius;
         let mut y = 0;
         let mut err = 0;
-
-        let cx = self.center.0;
-        let cy = self.center.1;
 
         while x >= y {
             for (dx, dy) in [
                 (x, y), (y, x), (-y, x), (-x, y),
                 (-x, -y), (-y, -x), (y, -x), (x, -y),
             ] {
-                image.set_pixel(cx + dx, cy + dy, color.clone()).ok();
+                let px = cx + dx;
+                let py = cy + dy;
+                if px >= 0 && py >= 0 && px < image.width && py < image.height {
+                    image.set_pixel(px, py, color.clone()).ok();
+                }
             }
 
             y += 1;
@@ -144,13 +164,14 @@ impl Circle {
 
 impl Drawable for Circle {
     fn draw(&self, image: &mut Image) {
-        self.draw_with_color_for_cirle(image, self.color.clone()); // ← appel méthode hors trait
+        self.draw_with_color_for_circle(image, self.color.clone());
     }
 
     fn color(&self) -> Color {
         self.color.clone()
     }
 }
+
 
 
 

@@ -6,14 +6,14 @@ use raster::Image;
 fn main() {
     let mut image = Image::blank(1000, 1000);
 
-    // Line::random(image.width, image.height).draw(&mut image);
-     Line::new(&Point::new(50, 50), &Point::new(50, 150)).draw(&mut image);
-     Line::new(&Point::new(150, 150), &Point::new(50, 150)).draw(&mut image);
+     //Line::random(image.width, image.height).draw(&mut image);
+     Line::new(&Point::new(10, 10), &Point::new(70, 20)).draw(&mut image);
+    // Line::new(&Point::new(150, 150), &Point::new(50, 150)).draw(&mut image);
 
     // Point::random(image.width, image.height).draw(&mut image);
 
     let rectangle = Rectangle::new(&Point::new(150, 150), &Point::new(50, 50));
-    rectangle.draw(&mut image);
+    //rectangle.draw(&mut image);
 
     // let triangle = Triangle::new(
     //     &Point::new(500, 500),

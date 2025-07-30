@@ -76,7 +76,6 @@ impl Drawable for Rectangle {
         let l4 = Line::new(p4, p1);
 
         for l in [l1, l2, l3, l4].iter() {
-            println!("{l:?}");
             l.draw_with_color(img, color.clone());
         }
     }
@@ -129,21 +128,29 @@ impl Displayable for Image {
 impl Drawable for Line {
     fn draw_with_color(&self, img: &mut Image, color: Color) {
         let Point(mut x1, mut y1) = self.0;
-        let Point(x2, y2) = self.1;
+        let Point(mut x2, mut y2) = self.1;
+        let steep = (y2 - y1).abs() > (x2 - x1).abs();
+        if steep {
+            std::mem::swap(&mut x1, &mut y1);
+            std::mem::swap(&mut x2, &mut y2);
+        }
+        if x1 > x2 {
+            std::mem::swap(&mut x1, &mut x2);
+            std::mem::swap(&mut y1, &mut y2);
+        } 
         let dx = (x2 - x1).abs();
         let dy = (y2 - y1).abs();
         let mut err = dx - dy;
-        let sx = if x1 < x2 { 1 } else { -1 };
         let sy = if y1 < y2 { 1 } else { -1 };
-        loop {
-            if x1 == x2 && y1 == y2 {
-                break;
+        for x in x1..=x2 {
+            if steep {
+                img.display(y1, x, color.clone());
+            } else {
+                img.display(x, y1, color.clone());
             }
-            img.display(x1, y1, color.clone());
             let e2 = 2 * err;
             if e2 > -dy {
                 err -= dy;
-                x1 += sx;
             }
             if e2 < dx {
                 err += dx;

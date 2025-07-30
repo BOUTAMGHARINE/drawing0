@@ -7,6 +7,8 @@ fn main() {
     let mut image = Image::blank(1000, 1000);
 
     // Line::random(image.width, image.height).draw(&mut image);
+     Line::new(&Point::new(50, 50), &Point::new(50, 150)).draw(&mut image);
+     Line::new(&Point::new(150, 150), &Point::new(50, 150)).draw(&mut image);
 
     // Point::random(image.width, image.height).draw(&mut image);
 

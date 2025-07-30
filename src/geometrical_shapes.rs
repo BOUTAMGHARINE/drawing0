@@ -15,6 +15,7 @@ impl Drawable for Point {
         img.display(self.0, self.1, color);
     }
 }
+#[derive(Debug)]
 pub struct Line(pub Point, pub Point);
 impl Line {
     pub fn new(p1: &Point, p2: &Point) -> Self {
@@ -49,6 +50,7 @@ impl Drawable for Triangle {
         }
     }
 }
+#[derive(Debug)]
 pub struct Rectangle(pub Point, pub Point);
 impl Rectangle {
     pub fn new(p1: &Point, p2: &Point) -> Self {
@@ -74,6 +76,7 @@ impl Drawable for Rectangle {
         let l4 = Line::new(p4, p1);
 
         for l in [l1, l2, l3, l4].iter() {
+            println!("{l:?}");
             l.draw_with_color(img, color.clone());
         }
     }
@@ -129,19 +132,20 @@ impl Drawable for Line {
         let Point(x2, y2) = self.1;
         let dx = (x2 - x1).abs();
         let dy = (y2 - y1).abs();
-        let mut err = if dx > dy { dx } else { -dy } / 2;
+        let mut err = dx - dy;
         let sx = if x1 < x2 { 1 } else { -1 };
         let sy = if y1 < y2 { 1 } else { -1 };
         loop {
-            if x1 == x2 || y1 == y2 {
+            if x1 == x2 && y1 == y2 {
                 break;
             }
             img.display(x1, y1, color.clone());
-            if err > -dx {
+            let e2 = 2 * err;
+            if e2 > -dy {
                 err -= dy;
                 x1 += sx;
             }
-            if err < dy {
+            if e2 < dx {
                 err += dx;
                 y1 += sy;
             }

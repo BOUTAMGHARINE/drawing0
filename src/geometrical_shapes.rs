@@ -111,7 +111,7 @@ impl Circle {
     pub fn random(width: i32, height: i32) -> Self {
         let center = Point::random(width, height);
         let mut rng = rand::rng();
-        let radius = rng.random_range(10..100);
+        let radius = rng.random_range(0..width.min(height));
         Self::new(&center, radius)
     }
      pub fn draw_with_color(&self, image: &mut Image, color: Color) {

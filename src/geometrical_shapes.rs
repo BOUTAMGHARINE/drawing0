@@ -12,11 +12,13 @@ impl Point {
         Self(rand::random_range(0..max_x), rand::random_range(0..max_y))
     }
 }
+
 impl Drawable for Point {
     fn draw(&self, img: &mut Image) {
         img.display(self.0, self.1, self.color());
     }
 }
+
 #[derive(Debug, Copy, Clone)]
 pub struct Line(pub Point, pub Point);
 impl Line {
@@ -111,10 +113,10 @@ impl Circle {
     pub fn random(width: i32, height: i32) -> Self {
         let center = Point::random(width, height);
         let mut rng = rand::rng();
-        let radius = rng.random_range(0..width.min(height));
+        let radius = rng.random_range(0..500);
         Self::new(&center, radius)
     }
-     pub fn draw_with_color(&self, image: &mut Image, color: Color) {
+    pub fn draw_with_color_for_cirle(&self, image: &mut Image, color: Color) {
         let mut x = self.radius;
         let mut y = 0;
         let mut err = 0;
@@ -142,7 +144,7 @@ impl Circle {
 
 impl Drawable for Circle {
     fn draw(&self, image: &mut Image) {
-        self.draw_with_color(image, self.color.clone()); // ← appel méthode hors trait
+        self.draw_with_color_for_cirle(image, self.color.clone()); // ← appel méthode hors trait
     }
 
     fn color(&self) -> Color {
@@ -168,13 +170,6 @@ pub trait Displayable {
     fn display(&mut self, x: i32, y: i32, color: Color);
 }
 
-impl Displayable for Image {
-    fn display(&mut self, x: i32, y: i32, color: Color) {
-        if x >= 0 && x < self.width && y >= 0 && y < self.height {
-            self.set_pixel(x, y, color).unwrap();
-        }
-    }
-}
 fn draw_with_color(sel: Line, img: &mut Image, color: Color) {
         let Point(mut x1, mut y1) = sel.0;
         let Point(mut x2, mut y2) = sel.1;
@@ -207,6 +202,7 @@ fn draw_with_color(sel: Line, img: &mut Image, color: Color) {
             }
         }
     }
+    
 impl Drawable for Line {
     fn draw(&self, img: &mut Image) {
         let color = self.color();

@@ -11,11 +11,11 @@ impl Point {
     }
 }
 impl Drawable for Point {
-    fn draw_with_color(&self, img: &mut Image, color: Color) {
-        img.display(self.0, self.1, color);
+    fn draw(&self, img: &mut Image) {
+        img.display(self.0, self.1, self.color());
     }
 }
-#[derive(Debug)]
+#[derive(Debug, Copy, Clone)]
 pub struct Line(pub Point, pub Point);
 impl Line {
     pub fn new(p1: &Point, p2: &Point) -> Self {
@@ -41,12 +41,13 @@ impl Triangle {
     }
 }
 impl Drawable for Triangle {
-    fn draw_with_color(&self, img: &mut Image, color: Color) {
+    fn draw(&self, img: &mut Image) {
+        let color = self.color();
         let l1 = Line::new(&self.0, &self.1);
         let l2 = Line::new(&self.1, &self.2);
         let l3 = Line::new(&self.2, &self.0);
         for l in [l1, l2, l3] {
-            l.draw_with_color(img, color.clone());
+            draw_with_color(l, img, color.clone());
         }
     }
 }
@@ -63,7 +64,8 @@ impl Rectangle {
 }
 
 impl Drawable for Rectangle {
-    fn draw_with_color(&self, img: &mut Image, color: Color) {
+    fn draw(&self, img: &mut Image) {
+        let color = self.color();
         let Rectangle(p1, p2) = self;
         let &Point(x1, y1) = p1;
         let &Point(x2, y2) = p2;
@@ -75,8 +77,8 @@ impl Drawable for Rectangle {
         let l3 = Line::new(p2, p4);
         let l4 = Line::new(p4, p1);
 
-        for l in [l1, l2, l3, l4].iter() {
-            l.draw_with_color(img, color.clone());
+        for l in [l1, l2, l3, l4] {
+            draw_with_color(l, img, color.clone());
         }
     }
 }
@@ -100,11 +102,8 @@ impl Circle {
 }
 
 pub trait Drawable {
-    fn draw(&self, img: &mut Image) {
-        self.draw_with_color(img, Self::color());
-    }
-    fn draw_with_color(&self, img: &mut Image, color: Color);
-    fn color() -> Color {
+    fn draw(&self, img: &mut Image);
+    fn color(&self) -> Color {
         Color::rgb(
             rand::random_range(0..=255),
             rand::random_range(0..=255),
@@ -124,11 +123,9 @@ impl Displayable for Image {
         }
     }
 }
-
-impl Drawable for Line {
-    fn draw_with_color(&self, img: &mut Image, color: Color) {
-        let Point(mut x1, mut y1) = self.0;
-        let Point(mut x2, mut y2) = self.1;
+fn draw_with_color(sel: Line, img: &mut Image, color: Color) {
+        let Point(mut x1, mut y1) = sel.0;
+        let Point(mut x2, mut y2) = sel.1;
         let steep = (y2 - y1).abs() > (x2 - x1).abs();
         if steep {
             std::mem::swap(&mut x1, &mut y1);
@@ -158,4 +155,10 @@ impl Drawable for Line {
             }
         }
     }
+impl Drawable for Line {
+    fn draw(&self, img: &mut Image) {
+        let color = self.color();
+        draw_with_color(*self, img, color); 
+    }
+    
 }

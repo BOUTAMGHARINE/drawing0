@@ -1,5 +1,7 @@
 #![allow(dead_code)]
 use raster::{Color, Image};
+use rand::Rng;
+
 #[derive(Copy, Clone, Debug)]
 pub struct Point(pub i32, pub i32);
 impl Point {
@@ -83,23 +85,73 @@ impl Drawable for Rectangle {
     }
 }
 
+
+
+
+
+
+
+
+#[derive(Clone)]
 pub struct Circle {
-    pub center: Point,
-    pub radius: i32,
+    center: Point,
+    radius: i32,
+    color: Color,
 }
+
 impl Circle {
     pub fn new(center: &Point, radius: i32) -> Self {
         Self {
             center: *center,
             radius,
+            color: random_color(),
         }
     }
-    pub fn random(max_x: i32, max_y: i32) -> Self {
-        let center = Point::random(max_x, max_y);
-        let radius = rand::random_range(0..max_x.min(max_y));
-        Self { center, radius }
+
+    pub fn random(width: i32, height: i32) -> Self {
+        let center = Point::random(width, height);
+        let mut rng = rand::rng();
+        let radius = rng.random_range(10..100);
+        Self::new(&center, radius)
+    }
+     pub fn draw_with_color(&self, image: &mut Image, color: Color) {
+        let mut x = self.radius;
+        let mut y = 0;
+        let mut err = 0;
+
+        let cx = self.center.0;
+        let cy = self.center.1;
+
+        while x >= y {
+            for (dx, dy) in [
+                (x, y), (y, x), (-y, x), (-x, y),
+                (-x, -y), (-y, -x), (y, -x), (x, -y),
+            ] {
+                image.set_pixel(cx + dx, cy + dy, color.clone()).ok();
+            }
+
+            y += 1;
+            err += 1 + 2 * y;
+            if 2 * (err - x) + 1 > 0 {
+                x -= 1;
+                err += 1 - 2 * x;
+            }
+        }
     }
 }
+
+impl Drawable for Circle {
+    fn draw(&self, image: &mut Image) {
+        self.draw_with_color(image, self.color.clone()); // ← appel méthode hors trait
+    }
+
+    fn color(&self) -> Color {
+        self.color.clone()
+    }
+}
+
+
+
 
 pub trait Drawable {
     fn draw(&self, img: &mut Image);
@@ -161,4 +213,12 @@ impl Drawable for Line {
         draw_with_color(*self, img, color); 
     }
     
+}
+fn random_color() -> Color {
+    let mut rng = rand::rng();
+    Color::rgb(
+        rng.random_range(0..=255),
+        rng.random_range(0..=255),
+        rng.random_range(0..=255),
+    )
 }

@@ -19,75 +19,6 @@ impl Drawable for Point {
     }
 }
 
-#[derive(Debug, Copy, Clone)]
-pub struct Line(pub Point, pub Point);
-impl Line {
-    pub fn new(p1: &Point, p2: &Point) -> Self {
-        Self(*p1, *p2)
-    }
-    pub fn random(max_x: i32, max_y: i32) -> Self {
-        let p1 = Point::random(max_x, max_y);
-        let p2 = Point::random(max_x, max_y);
-        Self(p1, p2)
-    }
-}
-
-pub struct Triangle(pub Point, pub Point, pub Point);
-impl Triangle {
-    pub fn new(p1: &Point, p2: &Point, p3: &Point) -> Self {
-        Self(*p1, *p2, *p3)
-    }
-    pub fn random(max_x: i32, max_y: i32) -> Self {
-        let p1 = Point::random(max_x, max_y);
-        let p2 = Point::random(max_x, max_y);
-        let p3 = Point::random(max_x, max_y);
-        Self(p1, p2, p3)
-    }
-}
-impl Drawable for Triangle {
-    fn draw(&self, img: &mut Image) {
-        let color = self.color();
-        let l1 = Line::new(&self.0, &self.1);
-        let l2 = Line::new(&self.1, &self.2);
-        let l3 = Line::new(&self.2, &self.0);
-        for l in [l1, l2, l3] {
-            draw_with_color(l, img, color.clone());
-        }
-    }
-}
-#[derive(Debug)]
-pub struct Rectangle(pub Point, pub Point);
-impl Rectangle {
-    pub fn new(p1: &Point, p2: &Point) -> Self {
-        let &Point(x1, y1) = p1;
-        let &Point(x2, y2) = p2;
-        let top_left = Point(x1.min(x2), y1.min(y2));
-        let bottom_right = Point(x1.max(x2), y1.max(y2));
-        Self(top_left, bottom_right)
-    }
-}
-
-impl Drawable for Rectangle {
-    fn draw(&self, img: &mut Image) {
-        let color = self.color();
-        let Rectangle(p1, p2) = self;
-        let &Point(x1, y1) = p1;
-        let &Point(x2, y2) = p2;
-        let p3 = &Point(x1, y2);
-        let p4 = &Point(x2, y1);
-
-        let l1 = Line::new(p1, p3);
-        let l2 = Line::new(p3, p2);
-        let l3 = Line::new(p2, p4);
-        let l4 = Line::new(p4, p1);
-
-        for l in [l1, l2, l3, l4] {
-            draw_with_color(l, img, color.clone());
-        }
-    }
-}
-
-
 
 
 
@@ -191,46 +122,9 @@ pub trait Displayable {
     fn display(&mut self, x: i32, y: i32, color: Color);
 }
 
-fn draw_with_color(sel: Line, img: &mut Image, color: Color) {
-        let Point(mut x1, mut y1) = sel.0;
-        let Point(mut x2, mut y2) = sel.1;
-        let steep = (y2 - y1).abs() > (x2 - x1).abs();
-        if steep {
-            std::mem::swap(&mut x1, &mut y1);
-            std::mem::swap(&mut x2, &mut y2);
-        }
-        if x1 > x2 {
-            std::mem::swap(&mut x1, &mut x2);
-            std::mem::swap(&mut y1, &mut y2);
-        } 
-        let dx = (x2 - x1).abs();
-        let dy = (y2 - y1).abs();
-        let mut err = dx - dy;
-        let sy = if y1 < y2 { 1 } else { -1 };
-        for x in x1..=x2 {
-            if steep {
-                img.display(y1, x, color.clone());
-            } else {
-                img.display(x, y1, color.clone());
-            }
-            let e2 = 2 * err;
-            if e2 > -dy {
-                err -= dy;
-            }
-            if e2 < dx {
-                err += dx;
-                y1 += sy;
-            }
-        }
-    }
+
     
-impl Drawable for Line {
-    fn draw(&self, img: &mut Image) {
-        let color = self.color();
-        draw_with_color(*self, img, color); 
-    }
-    
-}
+
 fn random_color() -> Color {
     let mut rng = rand::rng();
     Color::rgb(
